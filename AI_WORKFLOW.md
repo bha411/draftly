@@ -1,45 +1,57 @@
-# AI Workflow Log
+# AI Workflow Note — Draftly
 
-This file records the exact AI tooling, workflow, manual design decisions, and verification steps used to build **Draftly**.
-
----
-
-## AI Tools Used
-
-- **Antigravity (Google DeepMind agentic coding assistant)** powered by Gemini, operating inside the local workspace via file editing and shell execution tools.
+This document records how AI tooling was used to build **Draftly**, where it accelerated delivery, what generated code was modified or rejected, and how the final system was verified.
 
 ---
 
-## Where AI Accelerated Development
+### Question 1: Which AI tools did you use?
 
-1. **Phased Scaffolding & Next.js 16 Alignment:**
-   - Scaffolded the Next.js 16 + TypeScript + Tailwind CSS v4 project and inspected the installed `node_modules/next/dist/docs/` documentation to adopt `src/proxy.ts` instead of deprecated `middleware.ts` and avoid `cacheComponents` SSR conflicts with cookie-based Supabase auth.
-2. **Database Schema & Security Hardening:**
-   - Drafted `supabase/migrations/0001_initial_schema.sql` with `SECURITY DEFINER` helper functions to avoid circular RLS recursion between `documents` and `document_shares`, plus triggers preventing `owner_id` mutation and owner self-sharing.
-3. **Pure State-Machine & Parser Design:**
-   - Extracted monotonic autosave revision tracking (`src/lib/autosave.ts`), permission resolution (`src/lib/permissions.ts`), and Markdown/text-to-TipTap parsing (`src/lib/import-parser.ts`) into pure TypeScript modules so edge cases could be unit-tested deterministically.
+- **Google Antigravity** (agentic coding workspace) running **Gemini** as the underlying model for planning, code generation, terminal verification, and documentation.
+- No external AI assistants (such as ChatGPT) were used inside this workspace workflow.
 
 ---
 
-## Modifications, Rejections & Corrections Made During Build
+### Question 2: Where did AI materially speed up your work?
 
-1. **Rejected TipTap v3 Duplicate `Underline` Configuration:**
-   - Inspected `@tiptap/starter-kit` type definitions (`node_modules/@tiptap/starter-kit/dist/index.d.ts`) and discovered TipTap v3 bundles `Underline` inside `StarterKit`. Configured `StarterKit.configure({ underline: false, heading: { levels: [1, 2, 3] } })` alongside `@tiptap/extension-underline` to prevent duplicate extension registration.
-2. **Corrected TipTap v3 Toolbar Reactivity (`shouldRerenderOnTransaction`):**
-   - Verified in `@tiptap/react` v3 types that `shouldRerenderOnTransaction` defaults to `false`; enabled `shouldRerenderOnTransaction: true` so formatting toolbar `aria-pressed` active states update immediately on selection and mark changes.
-3. **Resolved `@types/node` Peer Conflict with Vitest v5:**
-   - `create-next-app` installed `@types/node@^20`, which conflicted with `vitest@5.1.2` (`@types/node@^22 || >=24`). Upgraded `@types/node` to `^22` to match the Node v22 runtime cleanly.
-4. **Hardened `editor` Ownership Escalation Gap in RLS:**
-   - Identified that an `UPDATE` RLS policy allowing `owner_id = auth.uid()` in `WITH CHECK` could theoretically let an `editor` update `owner_id` to their own user ID. Added `enforce_immutable_document_owner` trigger on `public.documents` to unconditionally block `owner_id` changes at the database layer.
-5. **Handled Windows Browser Empty MIME Type for `.md` Files:**
-   - Refined `validateImportFileMeta` so an empty MIME string `""` is permitted only when the filename extension is `.txt` or `.md`, while any explicit disallowed MIME type (e.g. `text/html`, `application/pdf`) is rejected on both client and server.
+1. **Phased Project Scaffolding & Next.js 16 Alignment:** Initialized Next.js 16.5.1 (App Router, TypeScript, Tailwind CSS v4) and configured Supabase SSR helpers (`src/lib/supabase/*`) and Next.js 16's `src/proxy.ts` auth boundary in structured, build-verified increments.
+2. **Database Schema & RLS Drafting:** Generated `supabase/migrations/0001_initial_schema.sql` with `profiles`, `documents`, `document_shares`, triggers, and `SECURITY DEFINER` helper functions (`is_document_owner`, `has_document_share`) to avoid circular RLS recursion.
+3. **API Routes & Zod Validation:** Generated consistent server-side session checks (`supabase.auth.getUser()`), Zod schemas (`src/lib/validation.ts`), and REST route handlers (`src/app/api/documents/**`) sharing a single permission resolver (`src/lib/permissions.ts`).
+4. **UI Components & Rich-Text Wiring:** Built `AuthForm`, `DashboardClient`, `ImportModal`, `DocumentEditorClient`, `EditorToolbar`, and `ShareModal` with accessible labels and Tailwind CSS styling.
+5. **Pure Module Extraction & Automated Tests:** Extracted pure modules for permissions, Markdown/text parsing (`src/lib/import-parser.ts`), and monotonic autosave (`src/lib/autosave.ts`), paired with 25 Vitest unit and component tests.
+6. **Documentation & Auditing:** Produced and cross-checked `README.md`, `ARCHITECTURE.md`, `SUBMISSION.md`, and walkthrough guides against the actual files in the repository.
 
 ---
 
-## Verification Methods
+### Question 3: What AI-generated output did you change or reject?
 
-- **Type Checking:** `npx tsc --noEmit` run after each phase.
-- **Linting:** `npm run lint` (`eslint-config-next`).
-- **Automated Tests:** `npx vitest run` covering permissions, Zod validation, share target checks, file import edge cases, Markdown/text parsing, monotonic autosave race conditions, and `DocumentEditorClient` viewer/owner behavior.
-- **Production Build:** `npm run build` verifying all App Router pages, API route handlers, and `src/proxy.ts` compile cleanly.
-- **Live Supabase Database Verification:** Not executed in this workspace because `.env.local` with live Supabase project credentials is not configured; live RLS testing requires connecting a Supabase project and running the two-account walkthrough documented in `SUBMISSION.md`.
+Several generated defaults and first-pass implementations were modified or rejected after inspecting library types, Next.js 16 docs, and test failures:
+
+1. **Removed `create-next-app` `cacheComponents: true` / `partialPrefetching: true` (`next.config.ts`) & Replaced `middleware.ts` with `src/proxy.ts`:**
+   - *Why:* Inspecting `node_modules/next/dist/docs/` revealed that Next.js 16 deprecates `middleware.ts` in favor of `proxy.ts`, and `cacheComponents: true` wraps routes in React `<Activity>` + strict PPR boundaries that conflict with cookie-driven SSR auth and clean editor unmounting on navigation.
+2. **Corrected TipTap v3 Extension Registration & Toolbar Reactivity (`DocumentEditorClient.tsx`):**
+   - *Why:* Inspecting `@tiptap/starter-kit` and `@tiptap/react` v3 type definitions showed `StarterKit` bundles `Underline` by default (causing duplicate registration unless `underline: false` is set) and `shouldRerenderOnTransaction` defaults to `false` (which prevented toolbar `aria-pressed` states from updating on cursor movement).
+3. **Fixed Out-of-Order Autosave Bug Caught by Vitest (`src/lib/autosave.ts`):**
+   - *Why:* In the initial `failSaveRevision` and `completeSaveRevision` logic, when Revision 4 finished first and stale Revision 3 later timed out, `inFlightRevisions` cleared while `status` stayed `"saving"` instead of settling back to `"saved"`. Updated both transitions so `lastSavedRevision >= latestRevision` reliably resolves to `"saved"` without letting stale errors overwrite newer saves.
+4. **Closed Editor `owner_id` Reassignment Risk in RLS (`supabase/migrations/0001_initial_schema.sql`):**
+   - *Why:* An `UPDATE` policy checking `owner_id = auth.uid()` in `WITH CHECK` could allow a shared `editor` to change `owner_id` to themselves if `owner_id` wasn't protected separately. Added the `enforce_immutable_document_owner` `BEFORE UPDATE` trigger to reject `owner_id` changes unconditionally at the database level.
+5. **Refined Windows `.md` MIME Handling & Node Types (`src/lib/validation.ts`, `package.json`):**
+   - *Why:* Windows browsers often report `file.type === ""` for `.md` files, so `validateImportFileMeta` was adjusted to allow `""` only when the extension is `.txt` or `.md`, while rejecting explicit disallowed MIME types. Upgraded `@types/node` from `^20` to `^22` to satisfy Vitest v5 peer requirements.
+
+---
+
+### Question 4: How did you verify correctness, UX quality, and implementation reliability?
+
+Verification combined automated checks, live infrastructure probes, and manual testing—kept strictly distinct:
+
+- **Automated Checks (Local):**
+  - `npm run lint` (`eslint` / `eslint-config-next`) — passed.
+  - `npx tsc --noEmit` — passed.
+  - `npx vitest run` — **25/25 tests passed** across 5 files (`permissions.test.ts`, `validation.test.ts`, `import-parser.test.ts`, `autosave.test.ts`, plus `DocumentEditorClient.test.tsx` with mocked `next/navigation`).
+  - `npm run build` — Next.js 16.5.1 production build succeeded.
+- **Live Infrastructure & Deployment Probes (Unauthenticated):**
+  - Queried the configured Supabase REST endpoint and confirmed `profiles`, `documents`, and `document_shares` exist and return `200 []` for unauthenticated `anon` queries under RLS, and checked `GET /auth/v1/settings` (`mailer_autoconfirm: false`).
+  - Verified the live Vercel URL (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`) returns `307` redirects to `/login` for `/` and `/documents/<uuid>`, `200` on `/login`, and `401 Unauthorized` on `/api/documents`.
+- **Manual Testing (Developer-Executed, Not Independently Re-Run in Automated Suite):**
+  - Confirmed Supabase connection, document creation, and multi-account sharing manually in the browser. Automated live two-account RLS execution remains unverified in CI because `mailer_autoconfirm` is `false` and no seeded test credentials or `SUPABASE_SERVICE_ROLE_KEY` are stored in the repository.
+
+AI materially accelerated boilerplate, schema drafting, and test authoring, while every architectural boundary, security rule, bug fix, and verification claim remained the responsibility of the developer.

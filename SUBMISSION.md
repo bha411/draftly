@@ -1,87 +1,133 @@
-# Submission Checklist — Draftly
+# Draftly — Assessment Submission
 
-## Deliverables Checklist
+## 1. Product
 
-- [x] Next.js App Router + TypeScript + Tailwind CSS (`src/`, `@/*` alias)
-- [x] `.env.example` and `.gitignore`
-- [x] `supabase/migrations/0001_initial_schema.sql` (`profiles`, `documents`, `document_shares`, triggers, RLS policies)
-- [x] Single shared permission resolver (`src/lib/permissions.ts`)
-- [x] Zod client & server validation (`src/lib/validation.ts`)
-- [x] Supabase SSR/browser helpers & Next.js 16 auth proxy (`src/lib/supabase/*`, `src/proxy.ts`)
-- [x] Authentication (`/login`, `/auth/callback`)
-- [x] Dashboard (`/`) with Owned vs Shared sections, search, create, import, and owner-only delete
-- [x] TipTap rich-text editor (`/documents/[id]`) with single-init cursor preservation, toolbar, viewer read-only mode, `beforeunload` + dirty navigation warnings
-- [x] Race-safe monotonic revision autosave (`src/lib/autosave.ts`)
-- [x] Owner-only sharing API & modal (`src/app/api/documents/[id]/shares/*`, `src/components/ShareModal.tsx`)
-- [x] `.txt` / `.md` file import parser, API, and modal (`src/lib/import-parser.ts`, `src/app/api/documents/import/route.ts`, `src/components/ImportModal.tsx`)
-- [x] Vitest automated tests (`src/lib/__tests__/*`, `src/components/__tests__/*`)
-- [x] `README.md`, `ARCHITECTURE.md`, `AI_WORKFLOW.md`, `SUBMISSION.md`, `VIDEO_URL.txt`
+**Draftly** is a collaborative rich-text document editor built with Next.js App Router, TypeScript, Tailwind CSS, TipTap, and Supabase (PostgreSQL + Auth). It implements authenticated document management, structured TipTap JSON persistence, race-safe monotonic autosave, `.txt`/`.md` file import, and owner-controlled sharing (`viewer` and `editor` roles) backed by matching application permissions and PostgreSQL Row Level Security (RLS).
 
 ---
 
-## Implemented vs. Unverified Scope
+## 2. Live Demo
 
-- **Verified Locally (Unit, Component & Build):**
-  - TypeScript type-checking (`npx tsc --noEmit`)
-  - ESLint (`npm run lint`)
-  - Vitest unit & mocked component tests (`npx vitest run`)
-  - Next.js production build (`npm run build`)
-- **Not Yet Executed (Requires Live Supabase Credentials & Vercel Account):**
-  - Live end-to-end authentication, database queries, and PostgreSQL RLS verification against a live Supabase project (`.env.local` is not configured in this workspace).
-  - Live Vercel production deployment.
+- **Production URL:** https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/
 
 ---
 
-## Deployment URL
+## 3. Source Code
 
-`DEPLOYMENT_URL_PENDING — Deploy to Vercel after configuring Supabase credentials and running 0001_initial_schema.sql.`
+- Built with Next.js `16.5.1` (`src/`, `@/*` alias):
+  - `src/proxy.ts` & `src/lib/supabase/`: Supabase SSR clients and auth session boundary.
+  - `src/lib/`: Pure domain logic (`permissions.ts`, `validation.ts`, `autosave.ts`, `import-parser.ts`, `documents-server.ts`, `types.ts`, `format.ts`).
+  - `src/app/`: App Router pages (`/`, `/login`, `/auth/callback`, `/documents/[id]`) and REST Route Handlers (`/api/documents`, `/api/documents/[id]`, `/api/documents/import`, `/api/documents/[id]/shares`, `/api/documents/[id]/shares/[shareId]`).
+  - `src/components/`: UI components (`AuthForm`, `DashboardClient`, `ImportModal`, `DocumentEditorClient`, `EditorToolbar`, `ShareModal`).
+  - `supabase/migrations/0001_initial_schema.sql`: Database schema, triggers, and RLS policies.
 
----
-
-## How to Run Tests Locally
-
-```bash
-npm install
-npm run lint
-npx tsc --noEmit
-npx vitest run
-npm run build
+**Recommended Google Drive Delivery Structure (`Draftly_Assessment/`):**
+```text
+Draftly_Assessment/
+├── source/                  # Clean copy of repo (exclude .env.local, node_modules, .next, draftly/.git)
+├── README.md
+├── ARCHITECTURE.md
+├── AI_WORKFLOW.md
+├── SUBMISSION.md
+├── VIDEO_URL.txt
+├── WALKTHROUGH_SCRIPT.md
+├── WALKTHROUGH_GUIDE.md
+├── ASSESSMENT_ANSWERS.md
+└── INTERVIEW_QA.md
 ```
+*(In the current Git repository, all documentation deliverables also live at the repository root alongside `src/` and `supabase/`. When exporting `source/` for Google Drive, omit `.env.local`, `node_modules/`, `.next/`, `tsconfig.tsbuildinfo`, and the unused `draftly/` subfolder.)*
 
 ---
 
-## Two-Account Sharing & RLS Test Walkthrough
+## 4. Deliverables
 
-Once `.env.local` is configured and `supabase/migrations/0001_initial_schema.sql` has been applied:
-
-1. **Create Account A (Owner):**
-   - Open `/login`, switch to **Create Account**, and register `owner@example.com`.
-   - On `/`, click **New Document**, add a title (`Team Plan`) and formatted content, and verify `Saved` status appears.
-   - Refresh the page and verify the formatted TipTap JSON content persists.
-2. **Import a File:**
-   - Return to Dashboard, click **Import File**, upload a `.md` file (`<= 2 MB`) with headings, lists, and `**bold**`/`*italic*` text, and verify it opens as an editable document.
-   - Attempt to upload an unsupported `.pdf` or `> 2 MB` file and verify clear validation error feedback.
-3. **Create Account B (Collaborator):**
-   - In a private/incognito browser window, open `/login` and register `collaborator@example.com`.
-   - Confirm Account B's Dashboard shows zero documents and cannot access Account A's document URL directly (shows `Access denied` / `Document not found`).
-4. **Test `viewer` Role:**
-   - As Account A, open `Team Plan`, click **Share**, invite `collaborator@example.com` as **Viewer**.
-   - As Account B, refresh Dashboard → `Team Plan` appears under **Shared Documents** with a `Viewer` badge (no Delete button).
-   - Open `Team Plan` as Account B → verify `View only` banner, hidden formatting toolbar, non-editable editor, and no Share button.
-   - Verify direct `PATCH` or `DELETE` calls to `/api/documents/[id]` as Account B return `403 Forbidden`.
-5. **Test `editor` Role & Privilege Boundaries:**
-   - As Account A, open **Share** modal and change Account B from **Viewer** to **Editor**.
-   - As Account B, reload `Team Plan` → verify toolbar appears, edits autosave cleanly, and **Share** / **Delete** remain unavailable.
-6. **Test Revocation & Owner Deletion:**
-   - As Account A, click **Revoke** next to Account B in the Share modal.
-   - As Account B, reload `Team Plan` → verify access is immediately blocked.
-   - As Account A, delete a document from the Dashboard and confirm it is removed.
+- `README.md`
+- `ARCHITECTURE.md`
+- `AI_WORKFLOW.md`
+- `SUBMISSION.md`
+- `VIDEO_URL.txt`
+- `WALKTHROUGH_SCRIPT.md`
+- `WALKTHROUGH_GUIDE.md`
+- `ASSESSMENT_ANSWERS.md`
+- `INTERVIEW_QA.md`
 
 ---
 
-## Next Steps
+## 5. Features
 
-1. Create a Supabase project and apply `supabase/migrations/0001_initial_schema.sql`.
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` (and Vercel environment variables).
-3. Run the two-account walkthrough above against the live database.
-4. Deploy to Vercel and record your demo URL in `VIDEO_URL.txt`.
+| Feature | Status | Notes |
+|---|---|---|
+| Auth & session persistence (`/login`, `/auth/callback`, `src/proxy.ts`) | Implemented | Unauthenticated prod redirects verified; live signup uses Supabase email confirmation |
+| Dashboard CRUD (`/`, search, Owned vs. Shared, owner-only delete) | Implemented | Reported working by author against live Supabase; no automated Dashboard UI test |
+| TipTap rich-text editor & toolbar (`H1–H3`, B/I/U, lists, undo/redo) | Implemented | `jsonb` persistence; viewer read-only mode tested in Vitest |
+| Race-safe monotonic autosave (`src/lib/autosave.ts`) | Implemented | 3 Vitest unit tests + dirty navigation guard test passing |
+| `.txt` & `.md` file import (`<= 2 MB`, client + server validation) | Implemented | 5 parser tests + file metadata validation tests passing |
+| Sharing (`viewer` / `editor` / revoke) & PostgreSQL RLS | Implemented | 7 permission unit tests passing; multi-account sharing tested manually by author |
+
+---
+
+## 6. Verification
+
+**Automated Checks (Local):**
+- `npm run lint` — **Passed** (exit code `0`)
+- `npx tsc --noEmit` — **Passed** (exit code `0`)
+- `npx vitest run` — **Passed** (**5 test files, 25/25 tests** across `permissions.test.ts`, `validation.test.ts`, `import-parser.test.ts`, `autosave.test.ts`, and mocked `DocumentEditorClient.test.tsx`)
+- `npm run build` — **Passed** (Next.js 16.5.1 production build)
+
+**Live Infrastructure & Deployment Probes (Unauthenticated):**
+- Supabase REST check confirmed `profiles`, `documents`, and `document_shares` exist and return `200 []` for unauthenticated `anon` queries under RLS; `GET /auth/v1/settings` confirmed `mailer_autoconfirm: false`.
+- Production Vercel probe (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`): `GET /` → `307` (`/login`), `GET /login` → `200`, `GET /documents/<uuid>` → `307` (`/login`), `GET /api/documents` → `401 Unauthorized`.
+
+**Manual Testing:**
+- Author verified live Supabase connection, document creation, and multi-account sharing in browser; automated CI/Vitest execution of a live two-account RLS flow has **not** been run.
+
+---
+
+## 7. Setup
+
+1. `npm install`
+2. `cp .env.example .env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Run `supabase/migrations/0001_initial_schema.sql` in Supabase SQL Editor.
+4. Add `http://localhost:3000/auth/callback` (and production `/auth/callback`) in Supabase Auth **Redirect URLs**.
+5. Run `npm run dev` (or `npm run build` then `npm start`).
+
+---
+
+## 8. Reviewer Testing Instructions
+
+1. Open https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/ (redirects to `/login`).
+2. Create an account (or sign in) and confirm redirect to `/` Dashboard.
+3. Click **New Document**, edit title and formatted content (headings, bold/italic/underline, lists), observe **Saving...** → **Saved**, then refresh the page to confirm persistence.
+4. Return to `/`, click **Import File**, upload a `.md` or `.txt` file (`<= 2 MB`), and verify parsed content opens in the editor.
+5. *(With a second registered account)* Click **Share** → add Account B as **Viewer** (verify read-only mode in a second/incognito browser), upgrade to **Editor** (verify editing works while Share/Delete remain hidden), then click **Revoke** (verify access is removed).
+
+---
+
+## 9. Test Accounts
+
+No pre-seeded test credentials are committed to this repository for security reasons. Reviewers can register fresh accounts on `/login` (note that Supabase's default email rate limit applies when `Confirm email` is enabled; see `SUBMISSION` / `README` redirect URL setup).
+
+---
+
+## 10. Known Limitations
+
+- Automated component test (`DocumentEditorClient.test.tsx`) mocks `next/navigation`; `DashboardClient`, `ImportModal`, `ShareModal`, and API route handlers do not have automated Vitest integration tests.
+- Live two-account sharing/RLS has not been executed via an automated test harness in this session.
+- Supabase Auth email delivery (`mailer_autoconfirm: false`) has a restrictive default rate limit.
+- Ensure `https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/auth/callback` is added to Supabase **Redirect URLs** before testing email confirmation links in production.
+- No real-time CRDT co-editing, comments, or version history (intentional scope cuts).
+
+---
+
+## 11. Next Steps
+
+With another 2–4 hours:
+1. Add optimistic concurrency checks (`expectedUpdatedAt` on `PATCH /api/documents/[id]`) to detect concurrent editor overwrites.
+2. Add an automated live Supabase RLS integration test suite (`supabase start` or dedicated CI test users) plus Route Handler tests.
+3. Add document `.md`/`.txt` export from the editor.
+
+---
+
+## 12. Walkthrough Video
+
+`[DEMO_VIDEO_URL_PLACEHOLDER — Paste recorded 4-minute walkthrough URL here and in VIDEO_URL.txt]`
