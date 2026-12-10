@@ -60,7 +60,7 @@
 
 | Timestamp | Screen/action | Exact narration | What it demonstrates |
 |---|---|---|---|
-| `3:15–3:45` | Briefly show [ARCHITECTURE.md](file:///c:/Users/festi/Documents/Ajaia%20assignment/ARCHITECTURE.md) or split view of `src/lib/permissions.ts` and `supabase/migrations/0001_initial_schema.sql`, then run or show `npx vitest run` output. | "Architecturally, Next.js App Router handles SSR auth and validated REST routes, while Supabase provides Auth and PostgreSQL with `SECURITY DEFINER` RLS helpers to prevent policy recursion. Skipping real-time CRDTs and comment threads kept the scope focused on rock-solid persistence, permissions, and 25 automated Vitest checks." | Thoughtful architectural trade-offs, RLS recursion awareness, and honest test coverage. |
+| `3:15–3:45` | Briefly show [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) or split view of `src/lib/permissions.ts` and `supabase/migrations/0001_initial_schema.sql`, then run or show `npx vitest run` output. | "Architecturally, Next.js App Router handles SSR auth and validated REST routes, while Supabase provides Auth and PostgreSQL with `SECURITY DEFINER` RLS helpers to prevent policy recursion. Skipping real-time CRDTs and comment threads kept the scope focused on rock-solid persistence, permissions, and 25 automated Vitest checks." | Thoughtful architectural trade-offs, RLS recursion awareness, and honest test coverage. |
 
 ---
 

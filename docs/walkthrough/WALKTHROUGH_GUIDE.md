@@ -143,7 +143,7 @@ Share this brief with engineering reviewers before final sign-off.
 
 - [ ] Audio is clear, balanced, and free of background noise.
 - [ ] No secrets, `.env.local` contents, or personal emails appear in any frame.
-- [ ] Production URL (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`) is visible and matches `SUBMISSION.md`.
+- [ ] Production URL (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`) is visible and matches `docs/submission/SUBMISSION.md`.
 - [ ] All 8 segments are covered within 3–5 minutes.
 - [ ] Claims in narration match actual implemented & verified features.
-- [ ] Uploaded video URL is pasted into `VIDEO_URL.txt` and `SUBMISSION.md`.
+- [ ] Uploaded video URL is pasted into `docs/submission/VIDEO_URL.txt` and `docs/submission/SUBMISSION.md`.

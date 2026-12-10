@@ -35,21 +35,21 @@ Draftly_Assessment/
 ├── ASSESSMENT_ANSWERS.md
 └── INTERVIEW_QA.md
 ```
-*(In the current Git repository, all documentation deliverables also live at the repository root alongside `src/` and `supabase/`. When exporting `source/` for Google Drive, omit `.env.local`, `node_modules/`, `.next/`, `tsconfig.tsbuildinfo`, and the unused `draftly/` subfolder.)*
+*(In the current Git repository, documentation deliverables are organized under `docs/architecture/`, `docs/walkthrough/`, and `docs/submission/`, with `README.md` at the repository root. When exporting `source/` for Google Drive, omit `.env.local`, `node_modules/`, `.next/`, `tsconfig.tsbuildinfo`, and the unused `draftly/` subfolder.)*
 
 ---
 
 ## 4. Deliverables
 
 - `README.md`
-- `ARCHITECTURE.md`
-- `AI_WORKFLOW.md`
-- `SUBMISSION.md`
-- `VIDEO_URL.txt`
-- `WALKTHROUGH_SCRIPT.md`
-- `WALKTHROUGH_GUIDE.md`
-- `ASSESSMENT_ANSWERS.md`
-- `INTERVIEW_QA.md`
+- `docs/architecture/ARCHITECTURE.md`
+- `docs/architecture/AI_WORKFLOW.md`
+- `docs/walkthrough/WALKTHROUGH_SCRIPT.md`
+- `docs/walkthrough/WALKTHROUGH_GUIDE.md`
+- `docs/submission/SUBMISSION.md`
+- `docs/submission/VIDEO_URL.txt`
+- `docs/submission/ASSESSMENT_ANSWERS.md`
+- `docs/submission/INTERVIEW_QA.md`
 
 ---
 
@@ -130,4 +130,4 @@ With another 2–4 hours:
 
 ## 12. Walkthrough Video
 
-`[DEMO_VIDEO_URL_PLACEHOLDER — Paste recorded 4-minute walkthrough URL here and in VIDEO_URL.txt]`
+`[DEMO_VIDEO_URL_PLACEHOLDER — Paste recorded 4-minute walkthrough URL here and in docs/submission/VIDEO_URL.txt]`

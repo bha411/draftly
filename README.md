@@ -21,6 +21,21 @@ Draftly provides a focused, secure document workspace where authenticated users 
 
 ---
 
+## Documentation
+
+| Folder | Document | Purpose |
+|---|---|---|
+| `docs/architecture/` | [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | System layers, Mermaid flow, RLS design, autosave, scope cuts |
+| `docs/architecture/` | [AI_WORKFLOW.md](docs/architecture/AI_WORKFLOW.md) | AI tooling used, generated code corrections, verification summary |
+| `docs/walkthrough/` | [WALKTHROUGH_SCRIPT.md](docs/walkthrough/WALKTHROUGH_SCRIPT.md) | Timestamped 4-minute demo video script |
+| `docs/walkthrough/` | [WALKTHROUGH_GUIDE.md](docs/walkthrough/WALKTHROUGH_GUIDE.md) | Sequential screen recording checklist & sample content |
+| `docs/submission/` | [SUBMISSION.md](docs/submission/SUBMISSION.md) | Final submission summary, features, verification, test instructions |
+| `docs/submission/` | [ASSESSMENT_ANSWERS.md](docs/submission/ASSESSMENT_ANSWERS.md) | Answers to assessment evaluation criteria (A–I) |
+| `docs/submission/` | [INTERVIEW_QA.md](docs/submission/INTERVIEW_QA.md) | 17 engineering & product interview Q&As |
+| `docs/submission/` | [VIDEO_URL.txt](docs/submission/VIDEO_URL.txt) | Walkthrough video URL placeholder |
+
+---
+
 ## Technology Stack
 
 - **Framework:** Next.js `16.5.1` (App Router, `src/`, `@/*`)
