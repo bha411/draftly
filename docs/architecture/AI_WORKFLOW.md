@@ -51,7 +51,7 @@ Verification combined automated checks, live infrastructure probes, and manual t
 - **Live Infrastructure & Deployment Probes (Unauthenticated):**
   - Queried the configured Supabase REST endpoint and confirmed `profiles`, `documents`, and `document_shares` exist and return `200 []` for unauthenticated `anon` queries under RLS, and checked `GET /auth/v1/settings` (`mailer_autoconfirm: false`).
   - Verified the live Vercel URL (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`) returns `307` redirects to `/login` for `/` and `/documents/<uuid>`, `200` on `/login`, and `401 Unauthorized` on `/api/documents`.
-- **Manual Testing (Developer-Executed, Not Independently Re-Run in Automated Suite):**
-  - Confirmed Supabase connection, document creation, and multi-account sharing manually in the browser. Automated live two-account RLS execution remains unverified in CI because `mailer_autoconfirm` is `false` and no seeded test credentials or `SUPABASE_SERVICE_ROLE_KEY` are stored in the repository.
+- **Manual Production Testing (Developer-Executed, Not Independently Re-Run in Automated Suite):**
+  - Confirmed Supabase connection, document creation, and multi-account sharing end to end on the live Vercel production URL (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`). Automated live two-account RLS execution remains unverified in CI because `mailer_autoconfirm` is `false` and no seeded test credentials or `SUPABASE_SERVICE_ROLE_KEY` are stored in the repository.
 
 AI materially accelerated boilerplate, schema drafting, and test authoring, while every architectural boundary, security rule, bug fix, and verification claim remained the responsibility of the developer.

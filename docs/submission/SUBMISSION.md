@@ -78,8 +78,8 @@ Draftly_Assessment/
 - Supabase REST check confirmed `profiles`, `documents`, and `document_shares` exist and return `200 []` for unauthenticated `anon` queries under RLS; `GET /auth/v1/settings` confirmed `mailer_autoconfirm: false`.
 - Production Vercel probe (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`): `GET /` → `307` (`/login`), `GET /login` → `200`, `GET /documents/<uuid>` → `307` (`/login`), `GET /api/documents` → `401 Unauthorized`.
 
-**Manual Testing:**
-- Author verified live Supabase connection, document creation, and multi-account sharing in browser; automated CI/Vitest execution of a live two-account RLS flow has **not** been run.
+**Manual Production Testing:**
+- Author verified live Supabase connection, document creation, and multi-account sharing end to end on the live Vercel production deployment (`https://draftly-7sut7yp4x-bhavyagupta-ais-projects.vercel.app/`); automated CI/Vitest execution of a live two-account RLS flow has **not** been run.
 
 ---
 

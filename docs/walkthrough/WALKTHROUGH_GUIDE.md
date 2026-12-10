@@ -14,7 +14,7 @@ Before recording, keep these five core points in mind—together they answer wha
 2. **Auth Boundary (`src/proxy.ts` + `@supabase/ssr`):** Every page request refreshes Supabase session cookies in Next.js 16 Proxy; every Server Component and API Route Handler independently verifies identity via `supabase.auth.getUser()` (never trusting client-sent user IDs).
 3. **Structured Editor & Monotonic Autosave:** TipTap initializes once per document ID (`immediatelyRender: false`) and stores structured JSON (`jsonb`) in PostgreSQL. An 800 ms debounced autosave uses a monotonic revision counter (`src/lib/autosave.ts`) so late or failed older save responses never overwrite newer saves or falsely display `Saved`.
 4. **Defense-in-Depth Permissions:** A single pure resolver (`resolveDocumentPermissions` in `src/lib/permissions.ts`) drives UI visibility, server route checks (`403`/`404`), and matches PostgreSQL Row Level Security (RLS) policies + an immutable `owner_id` trigger (`0001_initial_schema.sql`).
-5. **Honest Verification & AI Discipline:** `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `npx vitest run` (**25/25 tests across 5 files**) pass locally; live unauthenticated production/Supabase probes pass; live multi-account sharing was tested manually by the author (not automated in CI).
+5. **Honest Verification & AI Discipline:** `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `npx vitest run` (**25/25 tests across 5 files**) pass locally; live unauthenticated production/Supabase probes pass; live multi-account sharing passed manual end-to-end testing on the production deployment (automated CI two-account RLS tests are not run).
 
 ---
 
