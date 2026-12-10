@@ -130,4 +130,4 @@ With another 2–4 hours:
 
 ## 12. Walkthrough Video
 
-`[DEMO_VIDEO_URL_PLACEHOLDER — Paste recorded 4-minute walkthrough URL here and in docs/submission/VIDEO_URL.txt]`
+- **Walkthrough Video URL:** https://drive.google.com/file/d/1SHdlQfWLhl-myKDiFR5JLncqdumv3LZL/view?usp=sharing
